@@ -4,9 +4,16 @@ Confidence-gated Manifest V3 Chrome extension for single-user local form autofil
 
 ## About
 
-QuickFill detects form inputs across plain HTML, React/Vue/Angular controlled forms, Google Forms ARIA markup, and open Shadow DOM trees, scores each field's semantic signals in pure TypeScript, and fills values only when confidence clears a configured threshold (default `0.90`).
+QuickFill is a personal Chrome extension (Manifest V3) built for filling repetitive signup, application, and Google Forms fields without dumping data into the wrong inputs.
 
-Everything runs locally in `chrome.storage.local` with `connect-src 'none'` enforced in the extension CSP. There is no backend, account system, sync, telemetry, or network access, and QuickFill never fills passwords, payment cards, OTPs, CAPTCHAs, or submits forms.
+Instead of relying on a single `name` attribute, QuickFill reads signals from each field (`autocomplete`, `<label>`, `aria-labelledby`, `aria-label`, `name`/`id`, `placeholder`, `type`, and nearby headings) and computes a confidence score in pure TypeScript (`src/core/`, isolated from DOM and `chrome.*` APIs so the engine can be ported to mobile):
+
+- Fields scoring `>= 0.90` fill automatically on page load with a green outline and score tooltip.
+- Fields scoring `0.60` to `0.89` (such as single-label Google Forms questions) receive a yellow `Fill?` chip and a one-click `Fill all` action rather than guessing silently.
+- Clicking **Fill now** (or pressing `Alt+Shift+F`) fills all currently fillable matched fields on the page at once.
+- If QuickFill guesses wrong, **Wrong? Fix it** in the popup adds that field's label as a keyword on the right rule and a negative keyword on the wrong rule.
+
+Your profile is simply your editable rule list stored in `chrome.storage.local`, with `connect-src 'none'` enforced in the extension CSP. There is no backend, account, sync, or telemetry, and QuickFill never fills passwords, payment cards (`cc-*`), OTPs, CAPTCHAs, pre-filled inputs, or submits forms.
 
 ## Key Capabilities
 
