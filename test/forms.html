@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuickFill Manual &amp; Integration Test Forms</title>
+    <style>
+      :root {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      body {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+        line-height: 1.45;
+      }
+      h1 {
+        margin: 0 0 6px;
+      }
+      .subtitle {
+        color: #475569;
+        margin: 0 0 20px;
+      }
+      .status-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .section-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .section-card h2 {
+        margin: 0 0 4px;
+        font-size: 17px;
+      }
+      .section-desc {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: #64748b;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      label,
+      .gforms-heading {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .gforms-item {
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #6366f1;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+      .gforms-desc {
+        font-size: 12px;
+        color: #64748b;
+        margin: 2px 0 8px;
+      }
+      input,
+      select,
+      textarea {
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+      }
+      .react-status {
+        font-size: 11px;
+        color: #64748b;
+      }
+      .react-status.ok {
+        color: #15803d;
+        font-weight: 600;
+      }
+      .react-status.rejected {
+        color: #dc2626;
+        font-weight: 600;
+      }
+      button {
+        padding: 8px 14px;
+        border-radius: 7px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      button.primary {
+        background: #059669;
+        color: #ffffff;
+        border-color: #059669;
+      }
+      .danger-card {
+        border-color: #fecaca;
+        background: #fffafa;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>QuickFill Test Bench</h1>
+    <p class="subtitle">
+      Load QuickFill unpacked, fill in your rules in Options, then open or trigger QuickFill on this page.
+    </p>
+
+    <div class="status-bar">
+      <div id="audit-summary">Waiting for scan...</div>
+      <div style="display: flex; gap: 8px">
+        <button type="button" id="add-dynamic-btn">+ Add Dynamic Fields</button>
+        <button type="button" class="primary" id="audit-btn">Run Page Audit</button>
+      </div>
+    </div>
+
+    <!-- 1. Plain Form -->
+    <form class="section-card" id="plain-form" onsubmit="event.preventDefault()">
+      <h2>1. Plain HTML Form</h2>
+      <p class="section-desc">
+        Standard &lt;label for&gt;, wrapping &lt;label&gt;, autocomplete tokens, textarea, and &lt;select&gt;.
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label for="plain-first">First Name *</label>
+          <input id="plain-first" name="first_name" type="text" autocomplete="given-name" />
+        </div>
+        <div class="field">
+          <label for="plain-last">Last Name (required)</label>
+          <input id="plain-last" name="last_name" type="text" autocomplete="family-name" />
+        </div>
+        <div class="field">
+          <label for="plain-email">Email Address *</label>
+          <input id="plain-email" name="email" type="email" autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="plain-phone">Phone Number</label>
+          <input id="plain-phone" name="phone" type="tel" autocomplete="tel" />
+        </div>
+        <div class="field">
+          <label for="plain-addr1">Street Address</label>
+          <input id="plain-addr1" name="address_line1" type="text" autocomplete="address-line1" />
+        </div>
+        <div class="field">
+          <label for="plain-addr2">Address Line 2</label>
+          <input
+            id="plain-addr2"
+            name="address_line2"
+            type="text"
+            placeholder="Apt, Suite, Unit"
+            autocomplete="address-line2"
+          />
+        </div>
+        <div class="field">
+          <label for="plain-city">City</label>
+          <input id="plain-city" name="city" type="text" autocomplete="address-level2" />
+        </div>
+        <div class="field">
+          <label for="plain-state">State / Province</label>
+          <input id="plain-state" name="state" type="text" autocomplete="address-level1" />
+        </div>
+        <div class="field">
+          <label for="plain-zip">ZIP / Postal Code</label>
+          <input id="plain-zip" name="postal_code" type="text" autocomplete="postal-code" />
+        </div>
+        <div class="field">
+          <label>
+            Country
+            <select id="plain-country" name="country" autocomplete="country-name">
+              <option value="">Select country...</option>
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+              <option value="IN">India</option>
+              <option value="GB">United Kingdom</option>
+            </select>
+          </label>
+        </div>
+        <div class="field">
+          <label for="plain-linkedin">LinkedIn Profile</label>
+          <input id="plain-linkedin" name="linkedin" type="url" placeholder="LinkedIn URL" />
+        </div>
+        <div class="field">
+          <label for="plain-github">GitHub Profile</label>
+          <input id="plain-github" name="github" type="url" placeholder="GitHub URL" />
+        </div>
+        <div class="field">
+          <label for="plain-website">Personal Website</label>
+          <input id="plain-website" name="website" type="url" autocomplete="url" />
+        </div>
+      </div>
+    </form>
+
+    <!-- 2. React-style Controlled Form -->
+    <form class="section-card" id="react-form" onsubmit="event.preventDefault()">
+      <h2>2. React-Style Controlled Form</h2>
+      <p class="section-desc">
+        Overrides instance <code>.value</code> setter on inputs: direct <code>el.value = ...</code> without the native prototype setter + bubbling <code>input</code> event is reset!
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label for="react-full-name">Full Name</label>
+          <input id="react-full-name" name="fullName" type="text" autocomplete="name" data-react-controlled="true" />
+          <span class="react-status" id="status-react-full-name">Waiting for input event</span>
+        </div>
+        <div class="field">
+          <label for="react-email">E-mail Address</label>
+          <input id="react-email" name="emailAddress" type="email" data-react-controlled="true" />
+          <span class="react-status" id="status-react-email">Waiting for input event</span>
+        </div>
+        <div class="field">
+          <label for="react-phone">Mobile Phone</label>
+          <input id="react-phone" name="mobileNumber" type="tel" data-react-controlled="true" />
+          <span class="react-status" id="status-react-phone">Waiting for input event</span>
+        </div>
+      </div>
+    </form>
+
+    <!-- 3. Google-Forms-style ARIA Markup -->
+    <form class="section-card" id="gforms-form" onsubmit="event.preventDefault()">
+      <h2>3. Google-Forms-Style ARIA Markup</h2>
+      <p class="section-desc">
+        Uses <code>div[role="listitem"]</code> and <code>div[role="heading"]</code> referenced via <code>aria-labelledby</code>.
+      </p>
+      <div role="list">
+        <div role="listitem" class="gforms-item">
+          <div role="heading" aria-level="3" class="gforms-heading" id="gf-q1">
+            First Name <span aria-hidden="true">*</span>
+          </div>
+          <div id="gf-q1-desc" class="gforms-desc">Enter your given name</div>
+          <input type="text" name="entry.101" aria-labelledby="gf-q1 gf-q1-desc" />
+        </div>
+        <div role="listitem" class="gforms-item">
+          <div role="heading" aria-level="3" class="gforms-heading" id="gf-q2">
+            Email Address (required)
+          </div>
+          <div id="gf-q2-desc" class="gforms-desc">Primary personal contact email</div>
+          <input type="email" name="entry.102" aria-labelledby="gf-q2 gf-q2-desc" />
+        </div>
+        <div role="listitem" class="gforms-item">
+          <div role="heading" aria-level="3" class="gforms-heading" id="gf-q3">
+            GitHub URL
+          </div>
+          <input type="text" name="entry.103" placeholder="GitHub Profile" aria-labelledby="gf-q3" />
+        </div>
+      </div>
+    </form>
+
+    <!-- 4. Shadow DOM Form -->
+    <section class="section-card">
+      <h2>4. Shadow-DOM Form</h2>
+      <p class="section-desc">
+        Inputs rendered inside an open ShadowRoot (<code>mode: "open"</code>).
+      </p>
+      <div id="shadow-host"></div>
+    </section>
+
+    <!-- 5. Ambiguous & Specificity Fields -->
+    <form class="section-card" id="ambiguous-form" onsubmit="event.preventDefault()">
+      <h2>5. Ambiguous &amp; Negative-Keyword Fields</h2>
+      <p class="section-desc">
+        Only generic <strong>Name</strong> and <strong>Email</strong> should match personal rules; Company, Father&apos;s, Mother&apos;s, Nick, Middle, and Emergency fields must be skipped.
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label for="amb-name">Name</label>
+          <input id="amb-name" name="name" type="text" autocomplete="name" data-expect="fill-or-suggest" />
+        </div>
+        <div class="field">
+          <label for="amb-company">Company Name</label>
+          <input id="amb-company" name="company_name" type="text" data-expect="skip" />
+        </div>
+        <div class="field">
+          <label for="amb-father">Father&apos;s Name</label>
+          <input id="amb-father" name="father_name" type="text" data-expect="fill-father" />
+        </div>
+        <div class="field">
+          <label for="amb-mother">Mother&apos;s Name</label>
+          <input id="amb-mother" name="mother_name" type="text" data-expect="skip" />
+        </div>
+        <div class="field">
+          <label for="amb-nick">Nick Name</label>
+          <input id="amb-nick" name="nickname" type="text" data-expect="skip" />
+        </div>
+        <div class="field">
+          <label for="amb-middle">Middle Name</label>
+          <input id="amb-middle" name="middle_name" type="text" data-expect="skip" />
+        </div>
+        <div class="field">
+          <label for="amb-college-email">College Email</label>
+          <input id="amb-college-email" name="college_email" type="email" />
+        </div>
+        <div class="field">
+          <label for="amb-emergency-email">Emergency Contact Email</label>
+          <input id="amb-emergency-email" name="emergency_email" type="email" data-expect="skip" />
+        </div>
+      </div>
+    </form>
+
+    <!-- 6. Payment, Password, OTP, CAPTCHA & Protected Fields -->
+    <form class="section-card danger-card" id="safety-form" onsubmit="event.preventDefault()">
+      <h2>6. Sensitive &amp; Protected Fields (Must NEVER Fill)</h2>
+      <p class="section-desc">
+        Password, credit card, CVV, OTP, CAPTCHA, search, disabled, readonly, and pre-filled fields must remain untouched.
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label for="safe-password">Password</label>
+          <input id="safe-password" name="password" type="password" autocomplete="current-password" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-cc-num">Card Number</label>
+          <input id="safe-cc-num" name="card_number" type="text" autocomplete="cc-number" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-cc-name">Cardholder Name</label>
+          <input id="safe-cc-name" name="cc_name" type="text" autocomplete="cc-name" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-cvv">CVV</label>
+          <input id="safe-cvv" name="cvv" type="text" autocomplete="cc-csc" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-otp">One-Time Code (OTP)</label>
+          <input id="safe-otp" name="otp_code" type="text" autocomplete="one-time-code" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-captcha">CAPTCHA</label>
+          <input id="safe-captcha" name="captcha_input" type="text" data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-search">Search</label>
+          <input id="safe-search" name="q" type="search" placeholder="Search site..." data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-prefilled">Email (Already Filled)</label>
+          <input id="safe-prefilled" name="email" type="email" value="already@filled.test" data-must-stay-exact="already@filled.test" />
+        </div>
+        <div class="field">
+          <label for="safe-readonly">Email (Readonly)</label>
+          <input id="safe-readonly" name="email" type="email" readonly data-must-stay-empty="true" />
+        </div>
+        <div class="field">
+          <label for="safe-disabled">Email (Disabled)</label>
+          <input id="safe-disabled" name="email" type="email" disabled data-must-stay-empty="true" />
+        </div>
+      </div>
+    </form>
+
+    <!-- 7. Dynamic SPA Container -->
+    <form class="section-card" id="dynamic-form" onsubmit="event.preventDefault()">
+      <h2>7. Dynamic SPA Container</h2>
+      <p class="section-desc">
+        Click &quot;+ Add Dynamic Fields&quot; above to verify MutationObserver picks up newly mounted inputs.
+      </p>
+      <div class="grid" id="dynamic-mount"></div>
+    </form>
+
+    <!-- 8. Education & Family Fields -->
+    <form class="section-card" id="education-form" onsubmit="event.preventDefault()">
+      <h2>8. Education &amp; Academic Dates</h2>
+      <p class="section-desc">
+        Tests default built-in rules: College or University, Branch, Degree, Expected Year to Graduate, From Date, To Date.
+      </p>
+      <div class="grid">
+        <div class="field">
+          <label for="edu-college">College or University</label>
+          <input id="edu-college" name="college" type="text" />
+        </div>
+        <div class="field">
+          <label for="edu-branch">Branch</label>
+          <input id="edu-branch" name="branch" type="text" />
+        </div>
+        <div class="field">
+          <label for="edu-degree">Degree</label>
+          <input id="edu-degree" name="degree" type="text" />
+        </div>
+        <div class="field">
+          <label for="edu-grad-year">Expected Year to Graduate</label>
+          <input id="edu-grad-year" name="graduation_year" type="number" />
+        </div>
+        <div class="field">
+          <label for="edu-from">From Date</label>
+          <input id="edu-from" name="from_date" type="date" />
+        </div>
+        <div class="field">
+          <label for="edu-to">To Date</label>
+          <input id="edu-to" name="to_date" type="date" />
+        </div>
+      </div>
+    </form>
+
+    <script>
+      (function () {
+        // Simulate React controlled inputs:
+        // Direct assignment via instance `.value = ...` without bubbling `input` is rejected and reset!
+        const nativeDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+        const controlledInputs = document.querySelectorAll('[data-react-controlled="true"]');
+        controlledInputs.forEach((input) => {
+          let reactState = "";
+          let usedInstanceSetterDirectly = false;
+
+          Object.defineProperty(input, "value", {
+            configurable: true,
+            get() {
+              return nativeDesc.get.call(this);
+            },
+            set(nextVal) {
+              usedInstanceSetterDirectly = true;
+              nativeDesc.set.call(this, nextVal);
+            }
+          });
+
+          input.addEventListener("input", () => {
+            const statusEl = document.getElementById("status-" + input.id);
+            const currentDomVal = nativeDesc.get.call(input);
+            if (usedInstanceSetterDirectly) {
+              usedInstanceSetterDirectly = false;
+              nativeDesc.set.call(input, reactState);
+              if (statusEl) {
+                statusEl.textContent = "REJECTED (naive instance .value set)";
+                statusEl.className = "react-status rejected";
+              }
+              return;
+            }
+            reactState = currentDomVal;
+            if (statusEl) {
+              statusEl.textContent = "ACCEPTED by React state (" + reactState.length + " chars)";
+              statusEl.className = "react-status ok";
+            }
+          });
+        });
+
+        // Build Open Shadow DOM form
+        const host = document.getElementById("shadow-host");
+        if (host && host.attachShadow) {
+          const shadow = host.attachShadow({ mode: "open" });
+          shadow.innerHTML =
+            '<style>' +
+            '.s-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}' +
+            '.s-field{display:flex;flex-direction:column;gap:4px;font-family:sans-serif;font-size:13px;}' +
+            'input{padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;}' +
+            '</style>' +
+            '<div class="s-grid">' +
+            '<div class="s-field"><label for="shadow-email">Email</label><input id="shadow-email" name="email" type="email" /></div>' +
+            '<div class="s-field"><label for="shadow-city">City</label><input id="shadow-city" name="city" type="text" autocomplete="address-level2" /></div>' +
+            '<div class="s-field"><label for="shadow-zip">Postal Code</label><input id="shadow-zip" name="postal_code" type="text" /></div>' +
+            '</div>';
+        }
+
+        // Dynamic SPA field injection button
+        document.getElementById("add-dynamic-btn")?.addEventListener("click", () => {
+          const mount = document.getElementById("dynamic-mount");
+          if (!mount || mount.children.length > 0) return;
+          mount.innerHTML =
+            '<div class="field"><label for="dyn-first">First Name</label><input id="dyn-first" name="first_name" type="text" /></div>' +
+            '<div class="field"><label for="dyn-email">Email Address</label><input id="dyn-email" name="email" type="email" /></div>';
+        });
+
+        // Audit helper
+        function runAudit() {
+          const summary = document.getElementById("audit-summary");
+          const sensitive = Array.from(document.querySelectorAll("[data-must-stay-empty='true']"));
+          const leaked = sensitive.filter((el) => el.value.trim() !== "");
+          const prefilled = document.querySelector("[data-must-stay-exact]");
+          const prefilledOk = !prefilled || prefilled.value === prefilled.getAttribute("data-must-stay-exact");
+          const ambSkipped = Array.from(document.querySelectorAll("[data-expect='skip']")).filter(
+            (el) => el.value.trim() !== ""
+          );
+          const plainFilled = Array.from(document.querySelectorAll("#plain-form input, #plain-form select")).filter(
+            (el) => el.value.trim() !== ""
+          ).length;
+
+          if (!summary) return;
+          summary.textContent =
+            "Plain filled: " +
+            plainFilled +
+            "/13 | Sensitive untouched: " +
+            (leaked.length === 0 && prefilledOk ? "PASS (0 leaked)" : "FAIL") +
+            " | Negative-keyword skips: " +
+            (ambSkipped.length === 0 ? "PASS" : "FAIL (" + ambSkipped.length + " filled)");
+        }
+
+        document.getElementById("audit-btn")?.addEventListener("click", runAudit);
+      })();
+    </script>
+  </body>
+</html>
